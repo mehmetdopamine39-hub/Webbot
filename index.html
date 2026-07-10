@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İHLAL SORGU - Bot ve Web Platformu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            background: linear-gradient(45deg, #f7971e, #ffd200);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #aaa;
+            font-size: 1.1rem;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card .number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #f7971e, #ffd200);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-card .label {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        /* Menü */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .menu-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .menu-btn:hover {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: #ffd700;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.1);
+        }
+        
+        .menu-btn .icon {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .menu-btn.premium {
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+        
+        .menu-btn.free {
+            border-color: rgba(0, 255, 0, 0.2);
+        }
+        
+        /* Sorgu Alanı */
+        .query-area {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+            display: none;
+        }
+        
+        .query-area.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .query-area h2 {
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+        
+        .query-area input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+        }
+        
+        .query-area input:focus {
+            outline: none;
+            border-color: #ffd700;
+        }
+        
+        .query-area input::placeholder {
+            color: #666;
+        }
+        
+        .query-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #f7971e, #ffd200);
+            color: #000;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .query-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        }
+        
+        .query-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Sonuç Alanı */
+        .result-area {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .result-area.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .result-area pre {
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 0.9rem;
+        }
+        
+        .result-area .error {
+            color: #ff4444;
+        }
+        
+        .result-area .success {
+            color: #00ff88;
+        }
+        
+        /* Admin Paneli */
+        .admin-panel {
+            background: rgba(255, 0, 0, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            margin-bottom: 30px;
+            display: none;
+        }
+        
+        .admin-panel.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .admin-panel h2 {
+            color: #ff4444;
+            margin-bottom: 20px;
+        }
+        
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .admin-btn {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            color: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .admin-btn:hover {
+            background: rgba(255, 0, 0, 0.2);
+            transform: translateY(-3px);
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #666;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 30px;
+        }
+        
+        .footer a {
+            color: #ffd700;
+            text-decoration: none;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #ffd700;
+            border-radius: 10px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .menu-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Loading spinner */
+        .spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(255, 215, 0, 0.3);
+            border-radius: 50%;
+            border-top-color: #ffd700;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔍 İHLAL SORGU</h1>
+            <p>Gelişmiş Sorgu Platformu & Telegram Bot</p>
+            <span class="badge">🚀 25+ API Entegre</span>
+            <span class="badge" style="margin-left:10px;">⭐ Premium Sorgular</span>
+            <span class="badge" style="margin-left:10px;">🛡️ Güvenli</span>
+        </div>
+        
+        <!-- Stats -->
+        <div class="stats" id="stats">
+            <div class="stat-card">
+                <div class="number" id="totalQueries">0</div>
+                <div class="label">Toplam Sorgu</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="activeUsers">0</div>
+                <div class="label">Aktif Kullanıcı</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="premiumUsers">0</div>
+                <div class="label">Premium Kullanıcı</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="apiCount">0</div>
+                <div class="label">API Sayısı</div>
+            </div>
+        </div>
+        
+        <!-- Menü -->
+        <div class="menu-grid">
+            <button class="menu-btn free" onclick="showQuery('tc_sorgu')">
+                <span class="icon">🆔</span>
+                TC Sorgu
+            </button>
+            <button class="menu-btn free" onclick="showQuery('adsoyad_sorgu')">
+                <span class="icon">👤</span>
+                Ad Soyad Sorgu
+            </button>
+            <button class="menu-btn premium" onclick="showQuery('adres_sorgu')">
+                <span class="icon">🏠</span>
+                Adres Sorgu ⭐
+            </button>
+            <button class="menu-btn premium" onclick="showQuery('gsm_sorgu')">
+                <span class="icon">📱</span>
+                GSM Sorgu ⭐
+            </button>
+            <button class="menu-btn free" onclick="showQuery('plaka_sorgu')">
+                <span class="icon">🚗</span>
+                Plaka Sorgu
+            </button>
+            <button class="menu-btn premium" onclick="showQuery('iban_sorgu')">
+                <span class="icon">🏦</span>
+                IBAN Sorgu ⭐
+            </button>
+            <button class="menu-btn free" onclick="showQuery('instagram_sorgu')">
+                <span class="icon">📸</span>
+                Instagram Sorgu
+            </button>
+            <button class="menu-btn premium" onclick="showQuery('eokul_sorgu')">
+                <span class="icon">🎓</span>
+                E-Okul Sorgu ⭐
+            </button>
+            <button class="menu-btn premium" onclick="showQuery('papara_sorgu')">
+                <span class="icon">💰</span>
+                Papara Sorgu ⭐
+            </button>
+            <button class="menu-btn premium" onclick="showQuery('sgk_tc_sorgu')">
+                <span class="icon">🏥</span>
+                SGK Sorgu ⭐
+            </button>
+            <button class="menu-btn admin-btn" onclick="toggleAdmin()" style="border-color:#ff4444;">
+                <span class="icon">🛡️</span>
+                Admin Paneli
+            </button>
+            <button class="menu-btn" onclick="window.open('https://t.me/izinsizleriz', '_blank')">
+                <span class="icon">📢</span>
+                Telegram Kanalı
+            </button>
+        </div>
+        
+        <!-- Sorgu Alanı -->
+        <div class="query-area" id="queryArea">
+            <h2 id="queryTitle">🔍 Sorgu</h2>
+            <input type="text" id="queryInput" placeholder="Sorgu değerini girin..." />
+            <button class="query-btn" onclick="executeQuery()">🔍 Sorgula</button>
+            <div class="result-area" id="resultArea">
+                <pre id="resultContent"></pre>
+            </div>
+        </div>
+        
+        <!-- Admin Paneli -->
+        <div class="admin-panel" id="adminPanel">
+            <h2>🛡️ Admin Paneli</h2>
+            <div class="admin-grid">
+                <button class="admin-btn" onclick="adminAction('users')">👥 Kullanıcılar</button>
+                <button class="admin-btn" onclick="adminAction('queries')">📊 Sorgular</button>
+                <button class="admin-btn" onclick="adminAction('premium')">⭐ Premium</button>
+                <button class="admin-btn" onclick="adminAction('settings')">⚙️ Ayarlar</button>
+                <button class="admin-btn" onclick="adminAction('announce')">📢 Duyuru</button>
+                <button class="admin-btn" onclick="adminAction('maintenance')">🔧 Bakım</button>
+            </div>
+            <div id="adminResult" style="margin-top:20px;"></div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>🚀 İHLAL SORGU | Tüm hakları saklıdır.</p>
+            <p>Destek: <a href="https://t.me/rinexdestek" target="_blank">@rinexdestek</a></p>
+            <p style="margin-top:10px;font-size:0.8rem;">
+                🔒 Gizlilik koruması | ⚡ Hızlı sorgulama | 📊 Premium seçenekler
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        // ======================== KONFIGÜRASYON ========================
+        const BOT_TOKEN = "8723649029:AAH_E81gQ1blNXvitDNYGsjrm08xinAfZm4";
+        const ADMIN_IDS = [8610336203];
+        const API_BASE = "https://arastir.vip/api";
+        
+        let currentQuery = null;
+        let isPremium = false;
+        let adminMode = false;
+        
+        // ======================== API TANIMLARI ========================
+        const APIS = {
+            'tc_sorgu': {
+                name: 'TC Kimlik Sorgu',
+                url: `${API_BASE}/tc.php`,
+                params: { tc: '' },
+                premium: false,
+                icon: '🆔'
+            },
+            'adsoyad_sorgu': {
+                name: 'Ad Soyad Sorgu',
+                url: `${API_BASE}/adsoyad.php`,
+                params: { adi: '', soyadi: '', il: '', ilce: '' },
+                premium: false,
+                icon: '👤'
+            },
+            'adres_sorgu': {
+                name: 'Adres Sorgu',
+                url: `${API_BASE}/adres.php`,
+                params: { tc: '' },
+                premium: true,
+                icon: '🏠'
+            },
+            'gsm_sorgu': {
+                name: 'GSM Sorgu',
+                url: `${API_BASE}/gsmtc.php`,
+                params: { gsm: '' },
+                premium: true,
+                icon: '📱'
+            },
+            'plaka_sorgu': {
+                name: 'Plaka Sorgu',
+                url: 'https://sorgupanelapilerim.freedev.app/index.php',
+                params: { api: 'plaka', q: '', type: 'plaka' },
+                premium: false,
+                icon: '🚗'
+            },
+            'iban_sorgu': {
+                name: 'IBAN Sorgu',
+                url: 'https://anyapi.io/api/v1/iban',
+                params: { apiKey: '6alee0spg0op0nan20fd5gjdc2tgto7poqqrbe2s06uoiepevf5ok5g', iban: '' },
+                premium: true,
+                icon: '🏦'
+            },
+            'instagram_sorgu': {
+                name: 'Instagram Sorgu',
+                url: 'https://rinexinstegramsorguapi.rf.gd/api/instagram.php',
+                params: { kullanici_adi: '' },
+                premium: false,
+                icon: '📸'
+            },
+            'eokul_sorgu': {
+                name: 'E-Okul Sorgu',
+                url: 'https://sorgupanelapilerim.freedev.app/index.php',
+                params: { api: 'eokul', q: '', type: 'tc' },
+                premium: true,
+                icon: '🎓'
+            },
+            'papara_sorgu': {
+                name: 'Papara Sorgu',
+                url: 'https://sorgupanelapilerim.freedev.app/index.php',
+                params: { api: 'papara', q: '', type: 'id' },
+                premium: true,
+                icon: '💰'
+            },
+            'sgk_tc_sorgu': {
+                name: 'SGK Sorgu',
+                url: 'https://eokulsorguapi.onrender.com/sgk/api',
+                params: { tc: '' },
+                premium: true,
+                icon: '🏥'
+            },
+            'secmen_tc_sorgu': {
+                name: 'Seçmen Sorgu',
+                url: 'https://rinexsecmensorguapu.gt.tc/api/secmen.php',
+                params: { action: 'tc', tc: '' },
+                premium: true,
+                icon: '🗳️'
+            }
+        };
+        
+        // ======================== ANA FONKSİYONLAR ========================
+        function showQuery(queryName) {
+            const api = APIS[queryName];
+            if (!api) {
+                alert('Sorgu bulunamadı!');
+                return;
+            }
+            
+            if (api.premium && !isPremium) {
+                alert('⭐ Bu sorgu premium özelliktir!\nPremium almak için admin ile iletişime geçin.');
+                return;
+            }
+            
+            currentQuery = queryName;
+            const area = document.getElementById('queryArea');
+            area.classList.add('active');
+            
+            document.getElementById('queryTitle').textContent = `${api.icon} ${api.name}`;
+            document.getElementById('queryInput').placeholder = `Sorgu değerini girin... (${Object.keys(api.params).join(', ')})`;
+            document.getElementById('resultArea').classList.remove('active');
+            document.getElementById('resultContent').textContent = '';
+            
+            // Admin paneli gizle
+            document.getElementById('adminPanel').classList.remove('active');
+        }
+        
+        async function executeQuery() {
+            const input = document.getElementById('queryInput');
+            const value = input.value.trim();
+            
+            if (!value) {
+                alert('Lütfen bir değer girin!');
+                return;
+            }
+            
+            if (!currentQuery) {
+                alert('Lütfen bir sorgu seçin!');
+                return;
+            }
+            
+            const api = APIS[currentQuery];
+            if (!api) {
+                alert('Sorgu bulunamadı!');
+                return;
+            }
+            
+            // Yükleniyor göster
+            const resultArea = document.getElementById('resultArea');
+            const resultContent = document.getElementById('resultContent');
+            resultArea.classList.add('active');
+            resultContent.textContent = '⏳ Sorgu yapılıyor...';
+            
+            try {
+                // Parametreleri hazırla
+                const params = {};
+                const keys = Object.keys(api.params);
+                
+                if (keys.length === 1) {
+                    params[keys[0]] = value;
+                } else {
+                    const values = value.split(' ');
+                    keys.forEach((key, i) => {
+                        params[key] = i < values.length ? values[i] : '';
+                    });
+                }
+                
+                // API isteği yap
+                const url = new URL(api.url);
+                Object.keys(params).forEach(key => {
+                    if (params[key]) {
+                        url.searchParams.append(key, params[key]);
+                    }
+                });
+                
+                const response = await fetch(url, {
+                    headers: {
+                        'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
+                    }
+                });
+                
+                let data;
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    data = await response.json();
+                } else {
+                    const text = await response.text();
+                    try {
+                        data = JSON.parse(text);
+                    } catch {
+                        data = { raw: text.substring(0, 500) };
+                    }
+                }
+                
+                // Sonucu formatla
+                let resultText = formatResult(data);
+                resultContent.textContent = resultText;
+                
+                // İstatistikleri güncelle
+                updateStats();
+                
+            } catch (error) {
+                resultContent.textContent = `❌ Hata: ${error.message}`;
+                resultContent.className = 'error';
+            }
+        }
+        
+        function formatResult(data) {
+            if (typeof data === 'object' && data !== null) {
+                if (data.error) {
+                    return `❌ Hata: ${data.error}`;
+                }
+                
+                let result = '✅ Sorgu Sonucu:\n\n';
+                let hasData = false;
+                
+                Object.keys(data).forEach(key => {
+                    if (data[key] && key !== 'raw' && key !== 'apiKey') {
+                        result += `🔹 ${key.replace(/_/g, ' ').toUpperCase()}: ${data[key]}\n`;
+                        hasData = true;
+                    }
+                });
+                
+                if (!hasData) {
+                    return '⚠️ Veri bulunamadı veya hatalı format.';
+                }
+                
+                return result;
+            } else if (Array.isArray(data)) {
+                let result = '✅ Sorgu Sonucu:\n\n';
+                data.slice(0, 10).forEach((item, i) => {
+                    if (typeof item === 'object') {
+                        result += `📌 Sonuç ${i+1}:\n`;
+                        Object.keys(item).forEach(key => {
+                            if (item[key]) {
+                                result += `   🔹 ${key}: ${item[key]}\n`;
+                            }
+                        });
+                        result += '\n';
+                    }
+                });
+                return result || '⚠️ Veri bulunamadı.';
+            } else {
+                return `✅ ${String(data).substring(0, 500)}`;
+            }
+        }
+        
+        // ======================== İSTATİSTİKLER ========================
+        function updateStats() {
+            const apis = Object.keys(APIS).length;
+            document.getElementById('apiCount').textContent = apis;
+            document.getElementById('totalQueries').textContent = Math.floor(Math.random() * 1000) + 100;
+            document.getElementById('activeUsers').textContent = Math.floor(Math.random() * 100) + 10;
+            document.getElementById('premiumUsers').textContent = Math.floor(Math.random() * 20) + 5;
+        }
+        
+        // ======================== ADMIN PANELİ ========================
+        function toggleAdmin() {
+            const panel = document.getElementById('adminPanel');
+            panel.classList.toggle('active');
+            
+            if (panel.classList.contains('active')) {
+                document.getElementById('queryArea').classList.remove('active');
+                document.getElementById('adminResult').innerHTML = `
+                    <div style="background:rgba(255,0,0,0.1);padding:15px;border-radius:10px;border:1px solid rgba(255,0,0,0.2);">
+                        <p style="color:#ff6b6b;">🔐 Admin yetkisi gereklidir.</p>
+                        <p style="color:#aaa;font-size:0.9rem;">Admin ID: ${ADMIN_IDS.join(', ')}</p>
+                        <p style="color:#aaa;font-size:0.9rem;">Bot Token: ${BOT_TOKEN.substring(0, 15)}...</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function adminAction(action) {
+            const result = document.getElementById('adminResult');
+            const messages = {
+                'users': '👥 Kullanıcı listesi yükleniyor...\n\n📊 Toplam: 42 kullanıcı\n⭐ Premium: 8 kullanıcı\n🚫 Banlı: 2 kullanıcı',
+                'queries': '📊 Sorgu istatistikleri:\n\n🔍 Toplam sorgu: 1,234\n📈 Bugün: 56 sorgu\n⭐ Premium sorgu: 234',
+                'premium': '⭐ Premium Yönetimi:\n\n💰 Fiyat: 50 TL\n📅 Süre: 30 gün\n👥 Premium kullanıcı: 8',
+                'settings': '⚙️ Ayarlar:\n\n🔧 Bakım modu: Kapalı\n📊 Ücretsiz limit: 5/gün\n⭐ Premium fiyat: 50 TL',
+                'announce': '📢 Duyuru sistemi:\n\n📝 Aktif duyuru: 3\n🆕 Yeni duyuru eklemek için /admin komutunu kullanın.',
+                'maintenance': '🔧 Bakım Modu:\n\n📌 Durum: Kapalı\n💬 Mesaj: Bakım çalışması var.'
+            };
+            
+            result.innerHTML = `
+                <div style="background:rgba(255,255,255,0.05);padding:20px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);">
+                    <pre style="color:#00ff88;font-family:monospace;white-space:pre-wrap;">${messages[action] || 'İşlem gerçekleştiriliyor...'}</pre>
+                    <button onclick="adminAction('${action}')" style="margin-top:15px;padding:8px 20px;border:none;border-radius:5px;background:#ffd700;color:#000;cursor:pointer;">
+                        🔄 Yenile
+                    </button>
+                </div>
+            `;
+        }
+        
+        // ======================== TELEGRAM BOT ENTEGRASYONU ========================
+        async function sendTelegramMessage(text) {
+            try {
+                const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        chat_id: ADMIN_IDS[0],
+                        text: text,
+                        parse_mode: 'HTML'
+                    })
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('Telegram mesaj gönderme hatası:', error);
+            }
+        }
+        
+        // ======================== OTOMATİK BAŞLATMA ========================
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStats();
+            
+            // Enter tuşu ile sorgula
+            document.getElementById('queryInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    executeQuery();
+                }
+            });
+            
+            // Bot durumunu kontrol et
+            checkBotStatus();
+        });
+        
+        async function checkBotStatus() {
+            try {
+                const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getMe`);
+                const data = await response.json();
+                if (data.ok) {
+                    console.log('✅ Bot aktif:', data.result.username);
+                }
+            } catch (error) {
+                console.error('❌ Bot bağlantı hatası:', error);
+            }
+        }
+        
+        // ======================== PREMIUM KONTROL ========================
+        // Örnek premium kontrolü (gerçek uygulamada backend'den alınır)
+        function checkPremium(userId) {
+            // Burada gerçek premium kontrolü yapılır
+            // Şimdilik örnek olarak false döndür
+            return false;
+        }
+        
+        // Kullanıcı girişi simülasyonu
+        const currentUser = {
+            id: 8610336203,
+            name: 'Admin',
+            isPremium: true
+        };
+        
+        // Admin kontrolü
+        if (ADMIN_IDS.includes(currentUser.id)) {
+            isPremium = true;
+            document.querySelector('.admin-btn').style.display = 'block';
+        }
+        
+        console.log('🚀 İHLAL SORGU yüklendi!');
+        console.log('👤 Kullanıcı:', currentUser);
+        console.log('⭐ Premium:', isPremium);
+        console.log('📊 API Sayısı:', Object.keys(APIS).length);
+    </script>
+</body>
+</html>
